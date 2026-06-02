@@ -1,0 +1,88 @@
+﻿@model IEnumerable<DeveloperHub.Models.Product>
+
+@{
+    ViewData["Title"] = "Live Products";
+}
+
+<div class="container my-5">
+
+    @if (TempData["OrderSuccess"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm rounded-4 border-0 mb-4" role="alert">
+            🎉 <strong>@TempData["OrderSuccess"]</strong>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (ViewData["IsAdmin"] != null && (bool)ViewData["IsAdmin"] == true)
+    {
+        <h3 class="fw-bold mb-3"><i class="fas fa-chart-line text-primary"></i> Admin Overview</h3>
+        <div class="row g-3 mb-5">
+            <div class="col-md-4"><div class="card p-4 bg-primary text-white text-center"><h5>Total Orders</h5><h2>@ViewBag.TotalOrders</h2></div></div>
+            <div class="col-md-4"><div class="card p-4 bg-success text-white text-center"><h5>Total Products</h5><h2>@ViewBag.TotalProducts</h2></div></div>
+            <div class="col-md-4"><div class="card p-4 bg-warning text-dark text-center"><h5>Pending Orders</h5><h2>@ViewBag.PendingOrders</h2></div></div>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <h2 class="fw-bold m-0">Explore Our Products</h2>
+        @if (ViewData["IsAdmin"] != null && (bool)ViewData["IsAdmin"] == true)
+        {
+            <a href="/product/create" class="btn btn-primary fw-bold shadow-sm px-4">➕ Add New Product</a>
+        }
+    </div>
+
+    <div class="card p-4 shadow-sm border-0 mb-5">
+        <form method="get" action="/products" class="row g-3 align-items-end">
+            <input type="hidden" name="admin" value="@(ViewData["IsAdmin"]?.ToString()?.ToLower() ?? "false")" />
+            <div class="col-md-5">
+                <label class="form-label fw-bold">Search Product</label>
+                <input type="text" name="searchQuery" value="@ViewData["CurrentSearch"]" class="form-control" placeholder="Search..." />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-bold">Max Budget ($)</label>
+                <input type="number" name="maxPrice" value="@ViewData["CurrentPrice"]" class="form-control" placeholder="Max price..." />
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-dark w-100">Filter</button>
+                <a href="/products" class="btn btn-outline-secondary w-100">Clear</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="row g-4">
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var item in Model)
+            {
+                <div class="col-md-3">
+                    <div class="card h-100 shadow-sm border-0 d-flex flex-column">
+                        <img src="@(string.IsNullOrEmpty(item.ImageUrl) ? "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500" : item.ImageUrl)"
+                             class="card-img-top p-2" style="height: 180px; object-fit: cover; border-radius: 20px;">
+                        <div class="card-body">
+                            <h5 class="fw-bold">@item.Name</h5>
+                            <p class="text-muted small">@item.Description</p>
+                            <h5 class="text-success fw-bold">$@item.Price</h5>
+
+                            <a href="/product/details/@item.Id" class="btn btn-dark w-100 mt-2">View Details</a>
+
+                            @if (ViewData["IsAdmin"] != null && (bool)ViewData["IsAdmin"] == true)
+                            {
+                                <div class="d-flex gap-2 mt-3">
+                                    <a asp-controller="Product" asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning w-50 btn-sm">Edit</a>
+                                    <form asp-controller="Product" asp-action="Delete" asp-route-id="@item.Id" method="post" class="w-50">
+                                        <button type="submit" class="btn btn-danger w-100 btn-sm" onclick="return confirm('Pakka delete karna hai?');">Delete</button>
+                                    </form>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="text-center py-5"><h4>No products found! 🔍</h4></div>
+        }
+    </div>
+</div>

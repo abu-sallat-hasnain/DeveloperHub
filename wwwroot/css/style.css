@@ -1,0 +1,44 @@
+﻿/* Dashboard Table Styling */
+.table {
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    background: #fff;
+}
+
+    .table thead {
+        background-color: #2c3e50 !important;
+        color: white;
+    }
+
+    /* Row Hover Effect */
+    .table tbody tr:hover {
+        background-color: #f1f1f1;
+        transition: 0.3s;
+    }
+
+/* Button Styling */
+.btn-primary {
+    background-color: #3498db;
+    border: none;
+    border-radius: 5px;
+    padding: 5px 15px;
+}
+
+/* Modal Styling */
+.modal-content {
+    border-radius: 15px;
+    border: none;
+}
+
+.modal-header {
+    background-color: #3498db;
+    color: white;
+    border-radius: 15px 15px 0 0;
+}
+
+/* Badge styling */
+.badge {
+    padding: 8px 12px;
+    border-radius: 20px;
+}

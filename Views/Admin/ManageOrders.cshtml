@@ -1,0 +1,114 @@
+﻿@model IEnumerable<DeveloperHub.Models.Order>
+
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 p-3 shadow-sm bg-white rounded">
+        <h2 class="fw-bold m-0"><i class="fas fa-boxes text-primary"></i> Order Dashboard</h2>
+        <span class="badge bg-primary fs-6">Total Orders: @Model.Count()</span>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model)
+                    {
+                        <tr>
+                            <td>#@order.Id</td>
+                            <td>@order.CustomerName</td>
+                            <td class="fw-bold">$@order.TotalAmount</td>
+                            <td>
+                                <select class="form-select" onchange="updateStatus(@order.Id, this.value)">
+                                    <option value="Pending" selected="@(order.Status == "Pending")">Pending</option>
+                                    <option value="Shipped" selected="@(order.Status == "Shipped")">Shipped</option>
+                                    <option value="Delivered" selected="@(order.Status == "Delivered")">Delivered</option>
+                                </select>
+                            </td>
+                            <td>
+                                <button type="button" class="btn btn-info btn-sm text-white" onclick="loadOrderItems(@order.Id)">
+                                    <i class="fas fa-eye"></i> View Items
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="orderItemsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title">Order Items</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <table class="table table-striped">
+                    <thead><tr><th>Product</th><th>Price</th><th>Qty</th><th>Subtotal</th></tr></thead>
+                    <tbody id="itemsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+        <div class="row g-3 mb-5">
+            <div class="col-md-4">
+                <div class="card p-4 bg-primary text-white text-center">
+                    <h5>Total Orders</h5>
+                    <h2>@ViewBag.TotalOrders</h2>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-4 bg-success text-white text-center">
+                    <h5>Total Products</h5>
+                    <h2>@ViewBag.TotalProducts</h2>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-4 bg-warning text-dark text-center">
+                    <h5>Pending Orders</h5>
+                    <h2>@ViewBag.PendingOrders</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    function loadOrderItems(orderId) {
+        $.ajax({
+            url: '/Admin/GetOrderItems/' + orderId,
+            type: 'GET',
+            success: function (data) {
+                let html = '';
+                data.forEach(item => {
+                    html += `<tr><td>${item.productName}</td><td>$${item.price}</td><td>${item.qty}</td><td>$${item.total}</td></tr>`;
+                });
+                $('#itemsTableBody').html(html);
+                $('#orderItemsModal').modal('show');
+            },
+            error: function () {
+                alert("Error loading data!");
+            }
+        });
+    }
+
+    function updateStatus(orderId, newStatus) {
+        $.ajax({
+            url: '/Admin/UpdateOrderStatus',
+            type: 'POST',
+            data: { orderId: orderId, status: newStatus },
+            success: function() { alert("Status updated!"); },
+            error: function() { alert("Update failed!"); }
+        });
+    }
+</script>

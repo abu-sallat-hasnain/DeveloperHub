@@ -1,0 +1,79 @@
+﻿@model IEnumerable<DeveloperHub.Models.CartItem>
+
+@{
+    ViewData["Title"] = "Your Shopping Cart";
+    decimal totalBill = ViewData["TotalBill"] != null ? (decimal)ViewData["TotalBill"] : 0;
+}
+
+<div class="container my-5" style="min-height: 80vh; padding-bottom: 80px;">
+    <h2 class="fw-bold mb-4">🛒 Your Shopping Cart</h2>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card shadow-sm p-3 bg-white rounded-4 border">
+                    @foreach (var item in Model)
+                    {
+                        <div class="d-flex align-items-center justify-content-between p-3 border-bottom flex-wrap gap-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div style="width: 80px; height: 80px; background: #f8f9fa; border-radius: 12px; overflow: hidden;" class="d-flex align-items-center justify-content-center">
+
+                                    @if (item.Product != null && !string.IsNullOrEmpty(item.Product.ImageUrl) && !item.Product.ImageUrl.Contains("broken"))
+                                    {
+                                        <img src="@item.Product.ImageUrl" alt="@item.Product.Name" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=100&q=80';" />
+                                    }
+                                    else
+                                    {
+                                        <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=100&q=80" alt="Default fallback" style="width: 100%; height: 100%; object-fit: cover;" />
+                                    }
+                                </div>
+                                <div>
+                                    <h5 class="fw-bold text-dark m-0">@(item.Product?.Name ?? "Product")</h5>
+                                    <p class="text-success fw-bold m-0">$@(item.Product?.Price ?? 0)</p>
+                                </div>
+                            </div>
+
+                            <div class="d-flex align-items-center gap-4">
+                                <span class="badge bg-light text-dark border p-2 fs-6">Qty: @item.Quantity</span>
+
+                                <form asp-action="RemoveFromCart" asp-route-id="@item.Id" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" style="border-radius: 6px;">❌ Remove</button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card shadow-sm p-4 bg-white rounded-4 border">
+                    <h4 class="fw-bold mb-4 text-dark">Order Summary</h4>
+                    <div class="d-flex justify-content-between mb-3 fs-5">
+                        <span class="text-muted">Total Items:</span>
+                        <span class="fw-bold">@Model.Sum(i => i.Quantity)</span>
+                    </div>
+                    <hr />
+                    <div class="d-flex justify-content-between mb-4 fs-4">
+                        <span class="fw-bold">Total Bill:</span>
+                        <span class="text-success fw-bold">$@totalBill</span>
+                    </div>
+
+                    <a href="/checkout" class="btn btn-success btn-lg w-100 fw-bold py-3 shadow-sm" style="border-radius: 10px;">
+                        💳 Proceed to Checkout
+                    </a>
+
+                    <a href="/products" class="btn btn-outline-secondary w-100 fw-bold mt-2 py-2" style="border-radius: 10px;">Continue Shopping</a>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <h3 class="text-muted mb-4">Your cart is feeling a bit light! 💨</h3>
+            <a href="/products" class="btn btn-primary btn-lg fw-bold px-5" style="border-radius: 8px;">Go Add Some Products</a>
+        </div>
+    }
+</div>

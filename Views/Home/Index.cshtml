@@ -1,0 +1,18 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="d-flex flex-column align-items-center justify-content-center text-center" style="min-height: 70vh;">
+    <div class="spinner-border text-primary mb-3" role="status" style="width: 3rem; height: 3rem;">
+        <span class="visually-hidden">Loading...</span>
+    </div>
+    <h3 class="fw-bold text-dark">Connecting to DeveloperHub...</h3>
+    <p class="text-muted">Redirecting you to our live product catalog.</p>
+</div>
+
+@section Scripts {
+    <script>
+        // Jaise hi page load hoga, yeh automatic '/products' catalog par bhej dega
+        window.location.href = '/products';
+    </script>
+}

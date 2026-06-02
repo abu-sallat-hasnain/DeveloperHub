@@ -1,0 +1,55 @@
+﻿@model DeveloperHub.Models.Order
+@{
+    ViewData["Title"] = "Checkout";
+    decimal totalBill = ViewData["TotalBill"] != null ? (decimal)ViewData["TotalBill"] : 0;
+}
+
+<div class="container my-5" style="max-width: 600px; min-height: 80vh; padding-bottom: 60px;">
+    <div class="card shadow p-4 rounded-4" style="background: #fff; border: 1px solid #e8e8e8;">
+        <h2 class="fw-bold text-center mb-2">📋 Shipping Details</h2>
+        <p class="text-muted text-center mb-4">Complete your order details below</p>
+        <hr />
+
+        <div class="alert alert-success d-flex justify-content-between align-items-center mb-4 py-3" style="border-radius: 10px;">
+            <span class="fw-bold fs-5">Amount to Pay:</span>
+            <span class="fw-bold fs-4">$@totalBill</span>
+        </div>
+
+        <form asp-action="Checkout" asp-controller="Product" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="mb-3">
+                <label asp-for="CustomerName" class="form-label fw-bold text-secondary">Customer Name</label>
+                <input asp-for="CustomerName" class="form-control form-control-lg" style="border-radius: 8px;" placeholder="Name" required />
+                <span asp-validation-for="CustomerName" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Address" class="form-label fw-bold text-secondary">Delivery Address</label>
+                <textarea asp-for="Address" class="form-control" rows="3" style="border-radius: 8px;"
+                          placeholder="House #, Street, City, Country" required></textarea>
+                <span asp-validation-for="Address" class="text-danger"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Phone" class="form-label fw-bold text-secondary">Phone Number</label>
+                <input asp-for="Phone" type="tel" class="form-control form-control-lg"
+                       style="border-radius: 8px;" placeholder="+923001234567" required />
+                <span asp-validation-for="Phone" class="text-danger"></span>
+            </div>
+
+            <div class="row g-2">
+                <div class="col-6">
+                    <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold py-3" style="border-radius: 10px;">
+                        Place Order 🚀
+                    </button>
+                </div>
+                <div class="col-6">
+                    <a href="/cart" class="btn btn-outline-secondary btn-lg w-100 fw-bold py-3" style="border-radius: 10px;">
+                        Back to Cart
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

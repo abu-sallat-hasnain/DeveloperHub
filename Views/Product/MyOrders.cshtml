@@ -1,0 +1,151 @@
+﻿@model IEnumerable<DeveloperHub.Models.Order>
+
+@{
+    ViewData["Title"] = "My Orders";
+}
+
+<div class="container my-5" style="min-height: 80vh;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-dark">🛍️ My Order History</h2>
+        <span class="badge bg-secondary fs-6">Orders Placed: @Model.Count()</span>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="card p-5 text-center shadow-sm border-0 rounded-4">
+            <h4 class="text-muted mb-3">Aapne abhi tak koi order place nahi kiya!</h4>
+            <div>
+                <a href="/products" class="btn btn-primary btn-lg fw-bold px-4" style="border-radius: 10px;">Shop Now 🚀</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var order in Model)
+            {
+                <div class="col-12">
+                    <div class="card shadow-sm border-0 rounded-4 p-4" style="background: #fff; border-left: 5px solid #0d6efd !important;">
+                        <div class="row align-items-center">
+                            <div class="col-md-2">
+                                <h5 class="fw-bold text-dark mb-1">Order #@order.Id</h5>
+                                <small class="text-muted">@order.OrderDate.ToString("dd MMM hh:mm tt")</small>
+                            </div>
+
+                            <div class="col-md-3">
+                                <span class="d-block fw-bold text-secondary text-uppercase fs-7" style="font-size: 11px; letter-spacing: 0.5px;">Deliver To:</span>
+                                <span class="text-dark text-truncate d-block" title="@order.Address">@order.Address</span>
+                            </div>
+
+                            <div class="col-md-2">
+                                <span class="d-block fw-bold text-secondary text-uppercase fs-7" style="font-size: 11px; letter-spacing: 0.5px;">Total Bill:</span>
+                                <span class="text-success fw-bold fs-5">$@order.TotalAmount.ToString("F2")</span>
+                            </div>
+
+                            <div class="col-md-2 text-md-center">
+                                <span class="d-block d-md-none fw-bold text-secondary mb-1" style="font-size: 11px;">Status:</span>
+                                @if (order.Status == "Delivered")
+                                {
+                                    <span class="badge bg-success px-3 py-2 fs-7 rounded-pill">🟢 Delivered</span>
+                                }
+                                else if (order.Status == "Shipped")
+                                {
+                                    <span class="badge bg-info text-dark px-3 py-2 fs-7 rounded-pill">🚚 Shipped</span>
+                                }
+                                else if (order.Status == "Pending")
+                                {
+                                    <span class="badge bg-warning text-dark px-3 py-2 fs-7 rounded-pill">🟡 Pending</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-primary px- 3 py-2 fs-7 rounded-pill">📥 Received</span>
+                                }
+                            </div>
+
+                            <div class="col-md-3 text-md-end mt-3 mt-md-0">
+                                <button class="btn btn-outline-primary btn-sm fw-bold px-3 py-2 rounded-3"
+                                        onclick="openCustomerOrderModal(@order.Id)">
+                                    🔍 View Items
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<div class="modal fade" id="customerOrderModal" tabindex="-1" aria-labelledby="customerOrderModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow rounded-4">
+            <div class="modal-header bg-dark text-white rounded-top-4">
+                <h5 class="modal-title fw-bold" id="customerOrderModalLabel">🛒 Items for Order</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 150px;">Product</th>
+                                <th>Name</th>
+                                <th>Price</th>
+                                <th class="text-center">Qty</th>
+                                <th class="text-end" style="padding-right: 20px;">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customerOrderItemsTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer bg-light rounded-bottom-4">
+                <button type="button" class="btn btn-secondary fw-bold px-4 rounded-3" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openCustomerOrderModal(orderId) {
+        // 1. Modal show karein
+        var modal = new bootstrap.Modal(document.getElementById('customerOrderModal'));
+        modal.show();
+
+        // 2. Table body select karein
+        var tbody = document.getElementById('customerOrderItemsTableBody');
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center py-3">Loading...</td></tr>';
+
+        // 3. API se data layein
+    fetch('/Account/GetOrderItems?orderId=' + orderId)
+    .then(response => {
+                if (!response.ok) throw new Error("Network error");
+                return response.json();
+            })
+            .then(data => {
+                tbody.innerHTML = '';
+                if (data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-3">No items found.</td></tr>';
+                    return;
+                }
+
+                data.forEach(item => {
+                    var row = `
+                        <tr>
+                            <td class="ps-3"><img src="${item.imageUrl}" style="max-height: 50px; width: 60px; object-fit: cover; border-radius:5px;" /></td>
+                            <td><span class="fw-bold">${item.productName}</span></td>
+                            <td>$${item.price.toFixed(2)}</td>
+                            <td class="text-center">${item.quantity}</td>
+                            <td class="text-end fw-bold" style="padding-right: 20px;">$${(item.price * item.quantity).toFixed(2)}</td>
+                        </tr>
+                    `;
+                    tbody.innerHTML += row;
+                });
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center text-danger py-3">Failed to load items.</td></tr>';
+            });
+    }
+</script>

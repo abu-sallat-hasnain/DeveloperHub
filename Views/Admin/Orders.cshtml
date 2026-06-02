@@ -1,0 +1,163 @@
+﻿@model IEnumerable<DeveloperHub.Models.Order>
+
+@{
+    ViewData["Title"] = "Admin Orders Dashboard";
+}
+
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-dark fw-bold">📦 Admin Orders Dashboard</h2>
+        <span class="badge bg-primary fs-6">Total Orders: @Model.Count()</span>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-warning text-center" role="alert">
+            Abhi tak database mein koi order nahi aaya hai!
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th class="ps-3">Order ID</th>
+                                <th>Customer Name</th>
+                                <th>Address</th>
+                                <th>Phone</th>
+                                <th>Total Amount</th>
+                                <th>Order Date</th>
+                                <th style="width: 160px;">Status</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var order in Model)
+                            {
+                                <tr>
+                                    <td class="fw-bold ps-3">#@order.Id</td>
+                                    <td>@order.CustomerName</td>
+                                    <td>@order.Address</td>
+                                    <td>@order.Phone</td>
+                                    <td class="text-success fw-bold">$@order.TotalAmount.ToString("F2")</td>
+                                    <td>@order.OrderDate.ToString("dd MMM yyyy hh:mm tt")</td>
+                                    <td>
+                                        <select class="form-select form-select-sm fw-bold bg-light text-dark border-secondary"
+                                                onchange="updateStatus(@order.Id, this.value)">
+                                            <option value="Received" selected="@(order.Status == "Received" ? "selected" : null)">Received</option>
+                                            <option value="Pending" selected="@(order.Status == "Pending" ? "selected" : null)">Pending</option>
+                                            <option value="Shipped" selected="@(order.Status == "Shipped" ? "selected" : null)">Shipped</option>
+                                            <option value="Delivered" selected="@(order.Status == "Delivered" ? "selected" : null)">Delivered</option>
+                                        </select>
+                                    </td>
+                                    <td class="text-center">
+                                        <button class="btn btn-sm btn-primary shadow-sm fw-bold" onclick="showItems(this, @order.Id)">
+                                            🔍 View Items
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="modal fade" id="itemsModal" tabindex="-1" aria-labelledby="itemsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title fw-bold" id="itemsModalLabel">🛒 Order Items List</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Product</th>
+                            <th>Name</th>
+                            <th>Price</th>
+                            <th>Qty</th>
+                            <th class="pe-4">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="modalTableBody">
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-secondary fw-bold" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function updateStatus(orderId, statusValue) {
+        var formData = new FormData();
+        formData.append("orderId", orderId);
+        formData.append("newStatus", statusValue); // Synchronized variable payload
+
+        fetch('/Admin/UpdateOrderStatus', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert("Order #" + orderId + " ka status ab '" + statusValue + "' ho gaya hai! 🎉");
+            } else {
+                alert("Database Error: " + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert("Database synchronized pipeline failure.");
+        });
+    }
+
+    function showItems(btnElement, orderId) {
+        document.getElementById('itemsModalLabel').innerText = "🛒 Items for Order #" + orderId;
+        var tbody = document.getElementById('modalTableBody');
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4"><div class="spinner-border text-primary" role="status"></div> Loading items...</td></tr>';
+
+        var myModal = new bootstrap.Modal(document.getElementById('itemsModal'));
+        myModal.show();
+
+        fetch('/Admin/GetOrderItems?id=' + orderId)
+            .then(response => response.json())
+            .then(data => {
+                tbody.innerHTML = '';
+                if (data.error) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="text-center text-danger py-3">Server Error: ' + data.error + '</td></tr>';
+                    return;
+                }
+                if (!data || data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="text-center text-warning py-3">Is order ke koi items nahi mile!</td></tr>';
+                    return;
+                }
+                data.forEach(item => {
+                    var imgHtml = item.imageUrl
+                        ? '<img src="' + item.imageUrl + '" class="rounded shadow-sm" style="width:50px; height:50px; object-fit:cover;" />'
+                        : '<div class="bg-secondary text-white rounded text-center pt-2" style="width:50px; height:50px; font-size:10px;">No Img</div>';
+
+                    var row = '<tr>' +
+                        '<td class="ps-4">' + imgHtml + '</td>' +
+                        '<td class="fw-bold text-secondary">' + item.productName + '</td>' +
+                        '<td>$' + Number(item.price).toFixed(2) + '</td>' +
+                        '<td><span class="badge bg-dark">' + item.quantity + '</span></td>' +
+                        '<td class="text-success fw-bold pe-4">$' + Number(item.total).toFixed(2) + '</td>' +
+                    '</tr>';
+                    tbody.innerHTML += row;
+                });
+            })
+            .catch(error => {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center text-danger py-3">Error loading data!</td></tr>';
+            });
+    }
+</script>

@@ -1,0 +1,25 @@
+﻿@model IEnumerable<DeveloperHub.Models.OrderItem>
+
+<div class="container mt-4">
+    <h3>Order Items Details</h3>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Product Name</th>
+                <th>Quantity</th>
+                <th>Price</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Product.Name</td>
+                    <td>@item.Quantity</td>
+                    <td>$@item.Product.Price</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <a asp-action="MyOrders" class="btn btn-secondary">Back to My Orders</a>
+</div>
