@@ -1,9 +1,6 @@
 ﻿using DeveloperHub.Data;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Linq;
 
 namespace DeveloperHub.Controllers
 {
@@ -17,10 +14,8 @@ namespace DeveloperHub.Controllers
             _context = context;
         }
 
-        // 1. Manage Orders Dashboard
         public IActionResult ManageOrders()
         {
-            // Stats calculate karein
             ViewBag.TotalOrders = _context.Orders.Count();
             ViewBag.TotalProducts = _context.Products.Count();
             ViewBag.PendingOrders = _context.Orders.Count(o => o.Status == "Pending" || o.Status == "Received");
@@ -29,7 +24,6 @@ namespace DeveloperHub.Controllers
             return View(orders);
         }
 
-        // 2. Get Order Items (AJAX Method for Modal)
         [HttpGet("GetOrderItems/{id}")]
         public IActionResult GetOrderItems(int id)
         {
@@ -54,7 +48,6 @@ namespace DeveloperHub.Controllers
             }
         }
 
-        // 3. Update Order Status
         [HttpPost("UpdateOrderStatus")]
         public IActionResult UpdateOrderStatus(int orderId, string status)
         {
@@ -75,8 +68,6 @@ namespace DeveloperHub.Controllers
             }
         }
 
-        // 4. Login & Logout
-        [HttpGet("Login")]
         public IActionResult Login() => View();
 
         [HttpPost("Login")]

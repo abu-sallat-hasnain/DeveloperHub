@@ -12,13 +12,12 @@ namespace DeveloperHub.Controllers
             _context = context;
         }
 
-        // 1. Home / Landing Page
+       
         public IActionResult Index()
         {
             return View();
         }
 
-        // 2. Privacy Policy Page
         public IActionResult Privacy()
         {
             return View();

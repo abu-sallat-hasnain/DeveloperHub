@@ -109,15 +109,12 @@
 
 <script>
     function openCustomerOrderModal(orderId) {
-        // 1. Modal show karein
         var modal = new bootstrap.Modal(document.getElementById('customerOrderModal'));
         modal.show();
 
-        // 2. Table body select karein
         var tbody = document.getElementById('customerOrderItemsTableBody');
         tbody.innerHTML = '<tr><td colspan="5" class="text-center py-3">Loading...</td></tr>';
 
-        // 3. API se data layein
     fetch('/Account/GetOrderItems?orderId=' + orderId)
     .then(response => {
                 if (!response.ok) throw new Error("Network error");

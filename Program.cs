@@ -3,10 +3,9 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// --- 1. YEH SERVICES ADD KAREIN ---
 builder.Services.AddControllersWithViews();
-builder.Services.AddHttpContextAccessor(); // <--- YEH ZAROORI HAI (Layout error ke liye)
-builder.Services.AddSession();             // <--- Session ke liye
+builder.Services.AddHttpContextAccessor(); 
+builder.Services.AddSession();            
 
 // Database Connection
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
@@ -27,8 +26,7 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
-// --- 2. MIDDLEWARE YAHAN ADD KAREIN ---
-app.UseSession(); // <--- Routing ke baad aur Authorization se pehle
+app.UseSession();
 app.UseAuthorization();
 
 app.MapControllerRoute(

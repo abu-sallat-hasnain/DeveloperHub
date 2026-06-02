@@ -1,10 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using DeveloperHub.Data;
 using DeveloperHub.Models;
-using System;
-using System.Linq;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Http; // Session ke liye zaroori
+
 
 namespace DeveloperHub.Controllers
 {
@@ -17,11 +15,9 @@ namespace DeveloperHub.Controllers
             _context = context;
         }
 
-        // ==================== MAIN INDEX (PRODUCTS LIST) ====================
         [Route("products")]
         public IActionResult Index(string searchQuery, decimal? maxPrice, bool admin = false)
         {
-            // Admin status ko Session se check karein taake har jagah consistent rahe
             ViewData["IsAdmin"] = HttpContext.Session.GetString("IsAdmin") == "true";
 
             var productsQuery = _context.Products.AsQueryable();
@@ -44,8 +40,6 @@ namespace DeveloperHub.Controllers
             return View(productsList);
         }
 
-        // ==================== PRODUCT DETAILS ====================
-        [HttpGet("product/details/{id}")]
         public IActionResult Details(int id)
         {
             var product = _context.Products.FirstOrDefault(p => p.Id == id);
@@ -53,7 +47,6 @@ namespace DeveloperHub.Controllers
             return View(product);
         }
 
-        // ==================== CREATE PRODUCT ====================
         [HttpGet("product/create")]
         public IActionResult Create() => View();
 
@@ -70,7 +63,6 @@ namespace DeveloperHub.Controllers
             return View(product);
         }
 
-        // ==================== EDIT PRODUCT ====================
         [HttpGet("product/edit/{id}")]
         public IActionResult Edit(int id)
         {
@@ -94,7 +86,6 @@ namespace DeveloperHub.Controllers
             return View(product);
         }
 
-        // ==================== DELETE PRODUCT ====================
         [HttpPost("product/delete/{id}")]
         [ValidateAntiForgeryToken]
         public IActionResult Delete(int id)
@@ -108,7 +99,6 @@ namespace DeveloperHub.Controllers
             return RedirectToAction("Index");
         }
 
-        // ==================== CART LOGIC ====================
         [HttpPost("product/addtocart")]
         public IActionResult AddToCart(int productId, int quantity = 1)
         {
@@ -146,7 +136,6 @@ namespace DeveloperHub.Controllers
             return RedirectToAction("Cart");
         }
 
-        // ==================== CHECKOUT ====================
         [HttpGet("checkout")]
         public IActionResult Checkout()
         {
@@ -163,10 +152,8 @@ namespace DeveloperHub.Controllers
             var cartItems = _context.CartItems.Include(c => c.Product).ToList();
             if (!cartItems.Any()) return RedirectToAction("Index");
 
-            // 1. Session se CustomerId uthayen
             var customerId = HttpContext.Session.GetInt32("CustomerId");
 
-            // 2. Order object mein CustomerId assign karein
             if (customerId != null)
             {
                 order.CustomerId = customerId.Value;
@@ -176,11 +163,9 @@ namespace DeveloperHub.Controllers
             order.OrderDate = DateTime.Now;
             order.Status = "Received";
 
-            // 3. Order save karein
             _context.Orders.Add(order);
             _context.SaveChanges();
 
-            // 4. Order Items save karein
             foreach (var item in cartItems)
             {
                 _context.OrderItems.Add(new OrderItem
@@ -207,7 +192,6 @@ namespace DeveloperHub.Controllers
         [HttpGet("my-orders")]
         public IActionResult MyOrders()
         {
-            // Anonymous object ki bajaye direct Order model use karein
             var customerOrders = _context.Orders
                 .OrderByDescending(o => o.OrderDate)
                 .ToList();

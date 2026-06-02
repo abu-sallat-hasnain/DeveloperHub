@@ -13,6 +13,6 @@ namespace DeveloperHub.Models
         public string Email { get; set; }
 
         [Required, DataType(DataType.Password)]
-        public string Password { get; set; } // Note: Real project mein hum isay hash karenge
+        public string Password { get; set; } 
     }
 }

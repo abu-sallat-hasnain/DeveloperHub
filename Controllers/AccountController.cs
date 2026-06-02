@@ -1,8 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using DeveloperHub.Data;
 using DeveloperHub.Models;
-using System.Linq;
-using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 
 namespace DeveloperHub.Controllers
@@ -16,7 +14,7 @@ namespace DeveloperHub.Controllers
             _context = context;
         }
 
-        // --- REGISTER ---
+        
         [HttpGet]
         public IActionResult Register() => View();
 
@@ -38,7 +36,6 @@ namespace DeveloperHub.Controllers
             return View(customer);
         }
 
-        // --- LOGIN ---
         [HttpGet]
         public IActionResult Login() => View();
 
@@ -49,7 +46,6 @@ namespace DeveloperHub.Controllers
 
             if (user != null)
             {
-                // Yahan User ki ID Session mein set ho rahi hai
                 HttpContext.Session.SetInt32("CustomerId", user.Id);
                 HttpContext.Session.SetString("CustomerName", user.Name);
 
@@ -59,24 +55,21 @@ namespace DeveloperHub.Controllers
             ModelState.AddModelError("", "Invalid Login Details");
             return View();
         }
-        // --- LOGOUT ---
         public IActionResult Logout()
         {
             HttpContext.Session.Clear();
             return RedirectToAction("Index", "Home");
         }
 
-        // --- API: Single Unified Order Items Method ---
         [HttpGet]
         public IActionResult GetOrderItems(int orderId)
         {
-            // Pehle data le kar aao
             var items = _context.OrderItems
                 .Include(oi => oi.Product)
                 .Where(oi => oi.OrderId == orderId)
-                .ToList(); // Pehle list bana lo
+                .ToList(); 
 
-            // Phir JSON mein convert karo
+         
             var result = items.Select(oi => new
             {
                 price = oi.Price,

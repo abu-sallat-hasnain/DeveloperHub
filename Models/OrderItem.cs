@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations; // Yeh line upar zaroor honi chahiye
+﻿using System.ComponentModel.DataAnnotations; 
 
 namespace DeveloperHub.Models
 {
@@ -8,7 +8,7 @@ namespace DeveloperHub.Models
         public int OrderId { get; set; }
         public int ProductId { get; set; }
 
-        [Required] // C# ko batane ke liye ke ye field zaroori hai
+        [Required] 
         public Product Product { get; set; } = null!;
         public decimal Price { get; set; }
         public int Quantity { get; set; }
