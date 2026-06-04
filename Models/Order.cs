@@ -21,7 +21,7 @@ namespace DeveloperHub.Models
 
         public DateTime OrderDate { get; set; } = DateTime.Now;
 
-        public string? Status { get; set; } 
+        public string? Status { get; set; }
 
         public int? CustomerId { get; set; }
     }

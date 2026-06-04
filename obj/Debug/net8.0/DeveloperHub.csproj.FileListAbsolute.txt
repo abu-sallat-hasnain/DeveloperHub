@@ -120,6 +120,7 @@ C:\Users\Abu Sallat\source\repos\DeveloperHub\DeveloperHub\obj\Debug\net8.0\Deve
 C:\Users\Abu Sallat\source\repos\DeveloperHub\DeveloperHub\obj\Debug\net8.0\DeveloperHub.MvcApplicationPartsAssemblyInfo.cache
 C:\Users\Abu Sallat\source\repos\DeveloperHub\DeveloperHub\obj\Debug\net8.0\DeveloperHub.RazorAssemblyInfo.cache
 C:\Users\Abu Sallat\source\repos\DeveloperHub\DeveloperHub\obj\Debug\net8.0\DeveloperHub.RazorAssemblyInfo.cs
+C:\Users\Abu Sallat\source\repos\DeveloperHub\DeveloperHub\obj\Debug\net8.0\DeveloperHub.sourcelink.json
 C:\Users\Abu Sallat\source\repos\DeveloperHub\DeveloperHub\obj\Debug\net8.0\rjimswa.dswa.cache.json
 C:\Users\Abu Sallat\source\repos\DeveloperHub\DeveloperHub\obj\Debug\net8.0\rjsmrazor.dswa.cache.json
 C:\Users\Abu Sallat\source\repos\DeveloperHub\DeveloperHub\obj\Debug\net8.0\rjsmcshtml.dswa.cache.json

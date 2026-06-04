@@ -24,7 +24,7 @@ namespace DeveloperHub.Controllers
             int? customerId = HttpContext.Session.GetInt32("CustomerId");
             if (customerId == null)
             {
-                return RedirectToAction("Login", "Account"); 
+                return RedirectToAction("Login", "Account");
             }
 
             var order = new Order

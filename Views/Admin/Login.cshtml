@@ -1,24 +1,27 @@
-﻿<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-4">
-            <div class="card shadow p-4">
-                <h3 class="text-center">🛡️ Admin Login</h3>
-                <form method="post" action="/Admin/Login">
-                    <div class="mb-3">
-                        <label>Username</label>
-                        <input type="text" name="username" class="form-control" required />
-                    </div>
-                    <div class="mb-3">
-                        <label>Password</label>
-                        <input type="password" name="password" class="form-control" required />
-                    </div>
-                    <button type="submit" class="btn btn-dark w-100">Login</button>
-                </form>
-                @if (ViewBag.Error != null)
-                {
-                    <p class="text-danger mt-2">@ViewBag.Error</p>
-                }
+﻿@{
+    ViewData["Title"] = "Admin Login";
+}
+
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+    <div class="card shadow-lg p-4" style="width: 400px; border-radius: 15px;">
+        <h3 class="text-center"><i class="fas fa-shield-alt"></i> Admin Login</h3>
+        <hr />
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger">@ViewBag.Error</div>
+        }
+
+        <form asp-controller="Admin" asp-action="Login" method="post">
+            @Html.AntiForgeryToken() <div class="mb-3">
+                <label>Username</label>
+                <input type="text" name="username" class="form-control" required />
             </div>
-        </div>
+            <div class="mb-3">
+                <label>Password</label>
+                <input type="password" name="password" class="form-control" required />
+            </div>
+            <button type="submit" class="btn btn-dark w-100">Login</button>
+        </form>
     </div>
 </div>

@@ -14,7 +14,7 @@ namespace DeveloperHub.Controllers
             _context = context;
         }
 
-        
+
         [HttpGet]
         public IActionResult Register() => View();
 
@@ -67,9 +67,9 @@ namespace DeveloperHub.Controllers
             var items = _context.OrderItems
                 .Include(oi => oi.Product)
                 .Where(oi => oi.OrderId == orderId)
-                .ToList(); 
+                .ToList();
 
-         
+
             var result = items.Select(oi => new
             {
                 price = oi.Price,

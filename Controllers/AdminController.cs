@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DeveloperHub.Controllers
 {
-    [Route("Admin")]
     public class AdminController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -24,53 +23,41 @@ namespace DeveloperHub.Controllers
             return View(orders);
         }
 
-        [HttpGet("GetOrderItems/{id}")]
+        [HttpGet]
         public IActionResult GetOrderItems(int id)
         {
-            try
-            {
-                var items = _context.OrderItems
-                    .Include(oi => oi.Product)
-                    .Where(oi => oi.OrderId == id)
-                    .Select(oi => new {
-                        productName = oi.Product != null ? oi.Product.Name : "N/A",
-                        price = oi.Price,
-                        qty = oi.Quantity,
-                        total = oi.Price * oi.Quantity
-                    })
-                    .ToList();
+            var items = _context.OrderItems
+                .Include(oi => oi.Product)
+                .Where(oi => oi.OrderId == id)
+                .Select(oi => new {
+                    productName = oi.Product != null ? oi.Product.Name : "N/A",
+                    price = oi.Price,
+                    qty = oi.Quantity,
+                    total = oi.Price * oi.Quantity
+                })
+                .ToList();
 
-                return Json(items);
-            }
-            catch (Exception)
-            {
-                return StatusCode(500, "Error loading data!");
-            }
+            return Json(items);
         }
 
-        [HttpPost("UpdateOrderStatus")]
+        [HttpPost]
         public IActionResult UpdateOrderStatus(int orderId, string status)
         {
-            try
+            var order = _context.Orders.FirstOrDefault(o => o.Id == orderId);
+            if (order != null)
             {
-                var order = _context.Orders.FirstOrDefault(o => o.Id == orderId);
-                if (order != null)
-                {
-                    order.Status = status;
-                    _context.SaveChanges();
-                    return Ok();
-                }
-                return NotFound();
+                order.Status = status;
+                _context.SaveChanges();
+                return Json(new { success = true }); 
             }
-            catch (Exception)
-            {
-                return StatusCode(500);
-            }
+            return Json(new { success = false, message = "Order not found" });
         }
 
+     
+        [HttpGet]
         public IActionResult Login() => View();
 
-        [HttpPost("Login")]
+        [HttpPost]
         public IActionResult Login(string username, string password)
         {
             if (username == "admin" && password == "admin123")
@@ -82,7 +69,6 @@ namespace DeveloperHub.Controllers
             return View();
         }
 
-        [HttpGet("Logout")]
         public IActionResult Logout()
         {
             HttpContext.Session.Clear();
